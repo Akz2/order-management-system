@@ -1,33 +1,59 @@
+const Order = require('../models/Order');
+const SchedulerLog = require('../models/SchedulerLog');
 
-const cron = require('node-cron');
-const axios = require('axios');
+async function runScheduler() {
+  const start = Date.now();
+  const now = new Date();
+  const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
 
-const SCHEDULER_URL =
-  process.env.SCHEDULER_URL || 'http://localhost:4000/api/scheduler/run';
-const SCHEDULER_SECRET = process.env.SCHEDULER_SECRET;
+  const errors = [];
 
-function startSchedulerCron() {
-  cron.schedule('*/5 * * * *', async () => {
-    console.log('Running scheduler cron job...');
-
-    try {
-      const response = await axios.post(
-        SCHEDULER_URL,
-        {},
-        {
-          headers: {
-            'x-scheduler-key': SCHEDULER_SECRET,
+  try {
+    const resultPlacedToProcessing = await Order.updateMany(
+      {
+        orderStatus: 'PLACED',
+        createdAt: { $lt: tenMinutesAgo },
+      },
+      {
+        $set: {
+          orderStatus: 'PROCESSING',
+          statusLastChangedAt: now,
+        },
+        $push: {
+          statusHistory: {
+            fromStatus: 'PLACED',
+            toStatus: 'PROCESSING',
+            changedAt: now,
+            changedBy: 'scheduler',
           },
-        }
-      );
+        },
+      }
+    );
 
-      console.log('Scheduler cron run successful:', response.data);
-    } catch (err) {
-      console.error('Scheduler cron run failed:', err.message);
-    }
-  });
+    const duration = Date.now() - start;
 
-  console.log('Scheduler cron job scheduled to run every 5 minutes');
+    await SchedulerLog.create({
+      runAt: now,
+      fromStatus: 'PLACED',
+      toStatus: 'PROCESSING',
+      processedCount: resultPlacedToProcessing.modifiedCount || 0,
+      durationMs: duration,
+      errors,
+    });
+  } catch (err) {
+    errors.push(err.message);
+
+    const duration = Date.now() - start;
+
+    await SchedulerLog.create({
+      runAt: new Date(),
+      fromStatus: 'PLACED',
+      toStatus: 'PROCESSING',
+      processedCount: 0,
+      durationMs: duration,
+      errors,
+    });
+
+    throw err;
+  }
 }
-
-module.exports = startSchedulerCron;

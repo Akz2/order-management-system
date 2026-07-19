@@ -22,7 +22,27 @@ const orderSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
-  },
+    statusHistory: [
+        {
+          fromStatus: {
+            type: String,
+            enum: ['PLACED', 'PROCESSING', 'READY_TO_SHIP', 'COMPLETED', 'CANCELLED'],
+          },
+          toStatus: {
+            type: String,
+            enum: ['PLACED', 'PROCESSING', 'READY_TO_SHIP', 'COMPLETED', 'CANCELLED'],
+          },
+          changedAt: {
+            type: Date,
+            default: Date.now,
+          },
+          changedBy: {
+            type: String, // 'scheduler' | 'manual' | 'admin', etc.
+            default: 'scheduler',
+          },
+        },
+      ],
+    },
   {
     timestamps: true, // adds createdAt, updatedAt
   }

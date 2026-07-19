@@ -1,4 +1,3 @@
-// src/models/SchedulerLog.js
 const mongoose = require('mongoose');
 
 const schedulerLogSchema = new mongoose.Schema(
@@ -7,31 +6,33 @@ const schedulerLogSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
-    totalOrdersChecked: {
-      type: Number,
-      default: 0,
-    },
-    ordersUpdated: {
-      type: Number,
-      default: 0,
-    },
-    details: {
-      type: [String], // e.g. ["ORD-1: PLACED -> PROCESSING"]
-      default: [],
-    },
-    success: {
-      type: Boolean,
-      default: true,
-    },
-    errorMessage: {
+    fromStatus: {
       type: String,
+      enum: ['PLACED', 'PROCESSING', 'READY_TO_SHIP'],
+      required: true,
     },
+    toStatus: {
+      type: String,
+      enum: ['PROCESSING', 'READY_TO_SHIP'],
+      required: true,
+    },
+    processedCount: {
+      type: Number,
+      required: true,
+    },
+    durationMs: {
+      type: Number,
+    },
+    errors: [
+      {
+        type: String,
+      },
+    ],
   },
   {
-    timestamps: true, // createdAt, updatedAt for the log
+    timestamps: true, 
   }
 );
 
 const SchedulerLog = mongoose.model('SchedulerLog', schedulerLogSchema);
-
 module.exports = SchedulerLog;
