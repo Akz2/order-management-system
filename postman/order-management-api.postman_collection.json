@@ -1,0 +1,146 @@
+{
+  "info": {
+    "_postman_id": "39896c38-b8ec-45e5-bfad-4f58f6ce3da7",
+    "name": "Order Management API",
+    "description": "Order management backend endpoints for assignment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "45431627"
+  },
+  "item": [
+    {
+      "name": "Server Health",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-scheduler-key",
+            "value": "super-secret-key-change-this",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:4000/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "4000",
+          "path": [
+            "health"
+          ]
+        },
+        "description": "## Health Check\n\nThis endpoint verifies that the server is up and running. It is used to monitor service availability and confirm the API is responsive.\n\n---\n\n### Request Details\n\n| Property | Value |\n|----------|-------|\n| **Method** | `GET` |\n| **URL** | `http://localhost:4000/health` |\n\n---\n\n### Authentication\n\nThis endpoint requires a custom header for authentication:\n\n| Header | Value |\n|--------|-------|\n| `x-scheduler-key` | A secret key (e.g. `super-secret-key-change-this`) |\n\n> ⚠️ **Important:** Replace the default key with a strong, unique secret before deploying to production.\n\n---\n\n### Expected Response\n\n**Status:** `200 OK`\n\n```json\n{\n  \"status\": \"ok\"\n}\n```\n\nA `200 OK` response with `{\"status\": \"ok\"}` confirms the service is healthy and operational."
+      },
+      "response": []
+    },
+    {
+      "name": "Placing order",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"orderId\": \"ORD-2026-0003\",\r\n    \"customerName\": \"Rohit Verma\",\r\n    \"phone\": \"+91-98765-00000\",\r\n    \"productName\": \"Green Tea (500g)\",\r\n    \"amount\": 349.0,\r\n    \"paymentStatus\": \"FAILED\",\r\n    \"orderStatus\": \"CANCELLED\"\r\n  }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:4000/api/orders",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "4000",
+          "path": [
+            "api",
+            "orders"
+          ]
+        },
+        "description": "# Place Order\n\nCreates a new order in the system by submitting order details as a JSON payload.\n\n## Endpoint\n\n```\nPOST http://localhost:4000/api/orders\n```\n\n## Request Body\n\nSend a JSON object with the following fields:\n\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `orderId` | `string` | ✅ Yes | Unique identifier for the order (e.g. `ORD-2026-0003`) |\n| `customerName` | `string` | ✅ Yes | Full name of the customer placing the order |\n| `phone` | `string` | ✅ Yes | Customer's contact phone number |\n| `productName` | `string` | ✅ Yes | Name and variant of the product being ordered |\n| `amount` | `number` | ✅ Yes | Total order amount (decimal, in INR) |\n| `paymentStatus` | `string` | ✅ Yes | Payment status — e.g. `PAID`, `PENDING`, `FAILED` |\n| `orderStatus` | `string` | ✅ Yes | Current order status — e.g. `PLACED`, `PROCESSING`, `COMPLETED`, `CANCELLED` |\n\n### Example Request Body\n\n```json\n{\n  \"orderId\": \"ORD-2026-0003\",\n  \"customerName\": \"Rohit Verma\",\n  \"phone\": \"+91-98765-00000\",\n  \"productName\": \"Green Tea (500g)\",\n  \"amount\": 349.0,\n  \"paymentStatus\": \"FAILED\",\n  \"orderStatus\": \"CANCELLED\"\n}\n```\n\n## Expected Response\n\n| Status Code | Description |\n|---|---|\n| `201 Created` | Order was successfully created. Returns the created order object. |\n| `400 Bad Request` | Missing or invalid fields in the request body. |\n| `500 Internal Server Error` | Unexpected server-side error. |\n"
+      },
+      "response": []
+    },
+    {
+      "name": "Get all Order",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:4000/api/orders",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "4000",
+          "path": [
+            "api",
+            "orders"
+          ]
+        },
+        "description": "# Get All Orders\n\nRetrieves the complete list of all orders stored in the system. No query parameters, headers, or request body are required.\n\n## Endpoint\n\n```\nGET http://localhost:4000/api/orders\n```\n\n## Request Parameters\n\n| Type | Parameter | Required | Description |\n|---|---|---|---|\n| Query Param | — | — | None required |\n| Header | — | — | None required |\n| Body | — | — | None |\n\n## Expected Response\n\n| Status Code | Description |\n|---|---|\n| `200 OK` | Successfully retrieved all orders. Returns an array of order objects. |\n| `500 Internal Server Error` | Unexpected server-side error. |\n\n### Example Response Body\n\n```json\n[\n  {\n    \"orderId\": \"ORD-2026-0001\",\n    \"customerName\": \"Jane Doe\",\n    \"phone\": \"+91-98765-11111\",\n    \"productName\": \"Black Coffee (250g)\",\n    \"amount\": 199.0,\n    \"paymentStatus\": \"PAID\",\n    \"orderStatus\": \"COMPLETED\"\n  },\n  {\n    \"orderId\": \"ORD-2026-0002\",\n    \"customerName\": \"John Smith\",\n    \"phone\": \"+91-98765-22222\",\n    \"productName\": \"Herbal Tea (100g)\",\n    \"amount\": 149.0,\n    \"paymentStatus\": \"PENDING\",\n    \"orderStatus\": \"PROCESSING\"\n  }\n]\n```\n"
+      },
+      "response": []
+    },
+    {
+      "name": "Filter by status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:4000/api/orders?status=PROCESSING",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "4000",
+          "path": [
+            "api",
+            "orders"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "PROCESSING"
+            }
+          ]
+        },
+        "description": "# Filter Orders by Status\n\nRetrieves a filtered list of orders based on their current order status. Use the `status` query parameter to narrow down results to orders matching a specific status value.\n\n## Endpoint\n\n```\nGET http://localhost:4000/api/orders?status=PROCESSING\n```\n\n## Query Parameters\n\n| Parameter | Type | Required | Description |\n|---|---|---|---|\n| `status` | `string` | ✅ Yes | Filters orders by their `orderStatus` field. See supported values below. |\n\n### Supported `status` Values\n\n| Value | Description |\n|---|---|\n| `PLACED` | Order has been placed but not yet processed |\n| `PROCESSING` | Order is currently being processed |\n| `COMPLETED` | Order has been fulfilled and completed |\n| `CANCELLED` | Order was cancelled before fulfillment |\n\n## Expected Response\n\n| Status Code | Description |\n|---|---|\n| `200 OK` | Successfully retrieved filtered orders. Returns an array of matching order objects. |\n| `400 Bad Request` | Invalid or unsupported `status` value provided. |\n| `500 Internal Server Error` | Unexpected server-side error. |\n\n### Example Response Body\n\n```json\n[\n  {\n    \"orderId\": \"ORD-2026-0002\",\n    \"customerName\": \"John Smith\",\n    \"phone\": \"+91-98765-22222\",\n    \"productName\": \"Herbal Tea (100g)\",\n    \"amount\": 149.0,\n    \"paymentStatus\": \"PENDING\",\n    \"orderStatus\": \"PROCESSING\"\n  }\n]\n```\n"
+      },
+      "response": []
+    },
+    {
+      "name": "Scheduler manual  run",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-scheduler-key",
+            "value": "super-secret-key-change-this",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:4000/api/scheduler/run",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "4000",
+          "path": [
+            "api",
+            "scheduler",
+            "run"
+          ]
+        },
+        "description": "# Scheduler Manual Run\n\nManually triggers the background scheduler job. This is useful for testing scheduled tasks on demand without waiting for the next scheduled execution cycle.\n\n## Endpoint\n\n```\nPOST http://localhost:4000/api/scheduler/run\n```\n\n## Request Headers\n\n| Header | Value | Required | Description |\n|---|---|---|---|\n| `x-scheduler-key` | `super-secret-key-change-this` | ✅ Yes | Authentication key to authorize the manual scheduler trigger. **Replace the default value with your actual secret key before use.** |\n\n> ⚠️ **Security Note:** The default value `super-secret-key-change-this` is a placeholder. Always replace it with a strong, unique secret key in your environment. Consider storing it as a Postman environment variable (e.g. `{{schedulerKey}}`) to avoid hardcoding sensitive values.\n\n## Request Body\n\nNone required.\n\n## Expected Response\n\n| Status Code | Description |\n|---|---|\n| `200 OK` | Scheduler job was triggered successfully. |\n| `401 Unauthorized` | Missing or invalid `x-scheduler-key` header. |\n| `500 Internal Server Error` | Unexpected server-side error during job execution. |\n"
+      },
+      "response": []
+    }
+  ]
+}
